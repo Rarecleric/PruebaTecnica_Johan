@@ -1,0 +1,160 @@
+﻿@using PruebaTecnica_Johan.Datos;
+@using PruebaTecnica_Johan.Modelo;
+
+@page "/productos"
+@inject AppDbcontext db
+
+<h3>Productos</h3>
+
+<!-- Agregar -->
+@if (formularioAgregar)
+{
+    <h4>Agregar Producto</h4>
+
+    <div>
+        <label>Nombre:</label><br />
+        <input @bind="productoAgregar.Nombre" />
+    </div>
+
+    <div>
+        <label>Precion:</label><br />
+        <input type="number" @bind="productoAgregar.Precio" />
+    </div>
+
+    <div>
+        <label>Estado:</label><br />
+        <input type="checkbox" @bind="productoAgregar.Estado" />
+    </div>
+
+    <br />
+
+    <button @oncliclk="GuardadNuevoPr">Guardar</button>
+    <button @oncliclk="CancelarNuevoPr">Cancelar</button>
+
+    <hr />
+}
+
+<!-- Editar -->
+@if (productoEdicion != null)
+{
+    <h4>Editar Producto</h4>
+
+    <div>
+        <label>Nombre:</label><br />
+        <input @bind="productoEdicion.Nombre"/>
+    </div>
+
+    <div>
+        <label>Precion:</label><br />
+        <input type="number" @bind="productoEdicion.Precio" />
+    </div>
+
+    <div>
+        <label>Estado:</label><br />
+        <input type="checkbox" @bind="productoEdicion.Estado" />
+    </div>
+
+    <br />
+
+    <button @oncliclk="GuardadEdicion">Guardar</button>
+    <button @oncliclk="CancelarEdicion">Cancelar</button>
+
+    <hr />
+}
+
+<!-- Eliminar -->
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>eliminar</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in productos)
+        {
+            <tr>
+                <td>@p.Nombre</td>
+                <td>@p.Precio</td>
+                <td>
+                    <button @onclick="() => EliminarProducto(p.Id)"> Eliminar </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    List<Producto> productos = new();
+
+    Producto productoAgregar = new();
+    Producto? productoEdicion;
+
+    bool formularioAgregar = false;
+
+    protected override void OnInitialized()
+    {
+        CargarProductos();
+
+    }
+    void CargarProductos()
+    {
+        productos = db.Productos.ToList();
+    }
+
+    void FormularioAgregar()
+    {
+        productoAgregar = new Producto();
+        formularioAgregar = true;
+        productoEdicion = null;
+
+
+    }
+
+    void GuardarNuevoPr()
+    {
+        db.Productos.Add(productoAgregar);
+        db.SaveChanges();
+
+        formularioAgregar = false;
+        CargarProductos();
+    }
+
+    void CancelarNuevoPr()
+    {
+        formularioAgregar = false;
+    }
+
+    void EliminarProducto(int id)
+    {
+        var producto = db.Productos.FirstOrDefault(p => p.Id == id);
+
+        if (producto != null)
+        {
+            db.Productos.Remove(producto);
+            db.SaveChanges();
+            CargarProductos();
+        }
+    }
+
+    void EditarProducto(int id)
+    {
+        productoEdicion = db.Productos.FirstOrDefault(p => p.Id == id);
+    }
+
+    void GuardarEdicion()
+    {
+        if (productoEdicion != null)
+        {
+            db.SaveChanges();
+            productoEdicion = null;
+            CargarProductos();
+        }    
+    }
+
+    void CancelarEdicion()
+    {
+        productoEdicion = null;
+    }
+ }
